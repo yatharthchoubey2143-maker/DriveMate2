@@ -66,12 +66,12 @@ app.post('/api/send-alert', async (req, res) => {
   console.log(`Location: ${location}`)
   console.log('Contacts:', Array.isArray(contacts) ? contacts : [])
 
-  if(!Array.isArray(contacts) || contacts.length === 0){
-    return res.status(400).json({ ok: false, error: 'No contacts provided.' })
-  }
-
   if(!hasTwilio && !hasSmtp){
     return res.status(500).json({ ok: false, error: 'No messaging provider configured. Set TWILIO or SMTP env vars.' })
+  }
+
+  if(!Array.isArray(contacts) || contacts.length === 0){
+    return res.status(400).json({ ok: false, error: 'No contacts provided. Add emergency contacts with email or phone.' })
   }
 
   const subject = 'DriveMate emergency alert'

@@ -25,7 +25,7 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
     })
   }
 
-  const [btDevices, setBtDevices] = useState<Array<{name:string,id:string}>>([])
+  const [btDevices, setBtDevices] = useState<Array<{name:string,id:string,battery?:number}>>([])
   const [btStatus, setBtStatus] = useState<'idle'|'requesting'|'paired'|'denied'|'unsupported'|'error'>('idle')
 
   async function requestBluetooth(){
@@ -38,13 +38,22 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
     setBtStatus('requesting')
     try {
       const device = await bluetooth.requestDevice({
-        acceptAllDevices: true,
+        filters: [{ services: ['battery_service'] }],
         optionalServices: ['battery_service']
       })
 
+      const server = await device.gatt?.connect()
+      let batteryLevel: number | undefined
+      if(server){
+        const service = await server.getPrimaryService('battery_service')
+        const characteristic = await service.getCharacteristic('battery_level')
+        const value = await characteristic.readValue()
+        batteryLevel = value.getUint8(0)
+      }
+
       setBtDevices(prev => {
         if(prev.some(item => item.id === device.id)) return prev
-        return [...prev, {name: device.name || 'Unknown Device', id: device.id}]
+        return [...prev, {name: device.name || 'Unknown Device', id: device.id, battery: batteryLevel}]
       })
       setBtStatus('paired')
     } catch(err: any) {
@@ -141,7 +150,8 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
                 <ul className="space-y-2 text-sm">
                   {btDevices.map(device => (
                     <li key={device.id} className="p-2 bg-[#071018] rounded">
-                      {device.name} — ID: {device.id}
+                      <div>{device.name} — ID: {device.id}</div>
+                      {device.battery !== undefined && <div className="text-xs text-gray-400">Battery: {device.battery}%</div>}
                     </li>
                   ))}
                 </ul>
@@ -266,17 +276,20 @@ function ContactsManager({ coords }: { coords: {lat:number,lon:number,acc?:numbe
       'Driver is sleeping.',
       `Location: ${locationText}`,
     ]
+
     if(activeContacts.length === 0){
       lines.push('No emergency contacts configured to receive the alert.')
       setAlertLog(lines)
       setSendStatus('No contacts available to send the alert.')
       return
+    } else {
+      lines.push(`Alert shared with ${activeContacts.length} emergency contact(s):`)
+      activeContacts.forEach((contact:any, index:number)=>{
+        const destination = contact.email || contact.phone || contact.name || `Contact ${index+1}`
+        lines.push(`- ${destination}`)
+      })
     }
-    lines.push(`Alert shared with ${activeContacts.length} emergency contact(s):`)
-    activeContacts.forEach((contact:any, index:number)=>{
-      const destination = contact.email || contact.phone || contact.name || `Contact ${index+1}`
-      lines.push(`- ${destination}`)
-    })
+
     setAlertLog(lines)
     setSendStatus('Sending alert...')
 
