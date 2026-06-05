@@ -27,9 +27,10 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
 
   const [btDevices, setBtDevices] = useState<Array<{name:string,id:string,battery?:number}>>([])
   const [btStatus, setBtStatus] = useState<'idle'|'requesting'|'paired'|'denied'|'unsupported'|'error'>('idle')
+  const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent)
 
   async function requestBluetooth(){
-    const bluetooth = (navigator as any)['bluetooth']
+    const bluetooth = (navigator as any).bluetooth
     if(!bluetooth){
       setBtStatus('unsupported')
       return
@@ -38,7 +39,7 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
     setBtStatus('requesting')
     try {
       const device = await bluetooth.requestDevice({
-        filters: [{ services: ['battery_service'] }],
+        acceptAllDevices: true,
         optionalServices: ['battery_service']
       })
 
@@ -145,7 +146,9 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
                 <div className="font-semibold">Pair your DriveMate Module</div>
                 <button onClick={requestBluetooth} className="text-xs px-2 py-1 bg-electric text-black rounded">Enable Bluetooth</button>
               </div>
-              <div className="text-sm text-gray-300 mb-3">Turn on Bluetooth and grant access to discover nearby DriveMate modules.</div>
+              <div className="text-sm text-gray-300 mb-3">
+                {isMobile ? 'Use a compatible mobile browser (Android Chrome/Edge) to pair Bluetooth devices.' : 'Use a supported laptop browser to pair Bluetooth devices.'}
+              </div>
               {btDevices.length > 0 ? (
                 <ul className="space-y-2 text-sm">
                   {btDevices.map(device => (
