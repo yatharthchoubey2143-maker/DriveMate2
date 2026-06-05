@@ -84,8 +84,8 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
   }
 
   return (
-    <div className="min-h-screen p-6">
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
+    <div className="min-h-screen px-4 py-5 sm:px-6 sm:py-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between mb-4">
         <div className="flex items-center gap-4">
           <Logo size={72} />
           <div>
@@ -121,7 +121,7 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
 
       <main>
         {tab === 'moduleA' && (
-          <section className="grid grid-cols-2 gap-6">
+          <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             <div className="glass p-4 rounded">
               <div className="flex justify-between items-center mb-3">
                 <div className="font-semibold">GPS Location</div>
@@ -330,13 +330,13 @@ function ContactsManager({ coords }: { coords: {lat:number,lon:number,acc?:numbe
         <div className="font-semibold">Add Emergency Contacts</div>
         <button onClick={simulateRpiSleepAlert} className="text-xs px-3 py-2 bg-electric text-black rounded">Simulate Sleep Alert</button>
       </div>
-      <div className="grid lg:grid-cols-[1fr_auto] gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto]">
         <div>
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <input placeholder="Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded" />
-            <input placeholder="Role" value={form.role} onChange={e=>setForm({...form,role:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded" />
-            <input placeholder="Phone" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded" />
-            <input placeholder="Email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            <input placeholder="Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded w-full" />
+            <input placeholder="Role" value={form.role} onChange={e=>setForm({...form,role:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded w-full" />
+            <input placeholder="Phone" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded w-full" />
+            <input placeholder="Email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="p-2 bg-transparent border border-gray-700 rounded w-full" />
           </div>
           <div className="flex gap-2 mb-3 items-center">
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.notify} onChange={e=>setForm({...form,notify:e.target.checked})} /> Notify</label>
