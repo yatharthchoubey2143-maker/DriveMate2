@@ -27,6 +27,7 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
 
   const [btDevices, setBtDevices] = useState<Array<{name:string,id:string,battery?:number}>>([])
   const [btStatus, setBtStatus] = useState<'idle'|'requesting'|'paired'|'denied'|'unsupported'|'error'>('idle')
+  const supportsBluetooth = typeof navigator !== 'undefined' && !!(navigator as any).bluetooth
   const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent)
 
   async function requestBluetooth(){
@@ -43,13 +44,15 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
         optionalServices: ['battery_service']
       })
 
-      const server = await device.gatt?.connect()
       let batteryLevel: number | undefined
-      if(server){
-        const service = await server.getPrimaryService('battery_service')
-        const characteristic = await service.getCharacteristic('battery_level')
-        const value = await characteristic.readValue()
-        batteryLevel = value.getUint8(0)
+      if(device.gatt){
+        const server = await device.gatt.connect()
+        if(server){
+          const service = await server.getPrimaryService('battery_service')
+          const characteristic = await service.getCharacteristic('battery_level')
+          const value = await characteristic.readValue()
+          batteryLevel = value.getUint8(0)
+        }
       }
 
       setBtDevices(prev => {
@@ -58,9 +61,9 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
       })
       setBtStatus('paired')
     } catch(err: any) {
-      if(err?.name === 'NotAllowedError') {
+      if(err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
         setBtStatus('denied')
-      } else if(err?.name === 'NotFoundError') {
+      } else if(err?.name === 'NotFoundError' || err?.name === 'AbortError') {
         setBtStatus('idle')
       } else {
         setBtStatus('error')
@@ -147,7 +150,11 @@ export default function Dashboard({ operator, onLogout }: { operator: string, on
                 <button onClick={requestBluetooth} className="text-xs px-2 py-1 bg-electric text-black rounded">Enable Bluetooth</button>
               </div>
               <div className="text-sm text-gray-300 mb-3">
-                {isMobile ? 'Use a compatible mobile browser (Android Chrome/Edge) to pair Bluetooth devices.' : 'Use a supported laptop browser to pair Bluetooth devices.'}
+                {supportsBluetooth
+                  ? isMobile
+                    ? 'Use a compatible mobile browser (Android Chrome/Edge) to pair Bluetooth devices.'
+                    : 'Use a supported laptop browser (Chrome/Edge) to pair Bluetooth devices.'
+                  : 'Bluetooth is not available in this browser. Emergency contact alerts still work on all devices.'}
               </div>
               {btDevices.length > 0 ? (
                 <ul className="space-y-2 text-sm">
